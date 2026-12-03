@@ -1,10 +1,17 @@
 const gramatica = {
-    inicio: ["<sujeto> <accion> <lugar>."],
+    inicio: ["<sujeto> <adjetivo> <accion> <lugar>."],
     sujeto: [
         "Un terminal silencioso",
         "Una lámpara de escritorio",
         "Un servidor antiguo",
         "Una taza de café fría"
+    ],
+    adjetivo: [
+        "brillante",
+        "gris",
+        "inmóvil",
+        "frágil",
+        "intermitente"
     ],
     accion: [
         "observa",
