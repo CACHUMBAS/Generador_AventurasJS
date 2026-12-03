@@ -3,13 +3,399 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Generador con Aventura.js</title>
+    <style>
+        :root {
+            --bg-base: #070b14;
+            --bg-radial-1: rgba(56, 189, 248, 0.14);
+            --bg-radial-2: rgba(168, 85, 247, 0.14);
+            --surface: rgba(17, 24, 39, 0.78);
+            --surface-inner: rgba(10, 15, 28, 0.72);
+            --border: rgba(148, 163, 184, 0.18);
+            --border-strong: rgba(56, 189, 248, 0.35);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #38bdf8;
+            --accent-2: #818cf8;
+            --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.55);
+            --radius-lg: 22px;
+            --radius-md: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-primary);
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 15% 15%, var(--bg-radial-1), transparent 42%),
+                radial-gradient(circle at 85% 85%, var(--bg-radial-2), transparent 44%),
+                linear-gradient(180deg, #070b14 0%, #0d1323 100%);
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 700px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            padding: 36px 32px 28px;
+        }
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #bae6fd;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .counter {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.55rem, 3vw, 2.05rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .subtitle {
+            margin: 0 0 26px;
+            color: var(--text-secondary);
+            font-size: 0.96rem;
+            line-height: 1.5;
+        }
+
+        .stage {
+            position: relative;
+            background: var(--surface-inner);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: var(--radius-md);
+            padding: 28px 24px;
+            margin-bottom: 22px;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+        }
+
+        .stage::before {
+            content: "\201C";
+            position: absolute;
+            top: 8px;
+            right: 18px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 3.4rem;
+            line-height: 1;
+            color: rgba(148, 163, 184, 0.14);
+            pointer-events: none;
+        }
+
+        #resultado {
+            margin: 0;
+            font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+            font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+            line-height: 1.55;
+            color: var(--text-primary);
+            letter-spacing: 0.005em;
+            word-break: break-word;
+        }
+
+        #resultado.is-updating {
+            animation: phraseReveal 280ms ease-out;
+        }
+
+        @keyframes phraseReveal {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        button {
+            appearance: none;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: transform 140ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease;
+        }
+
+        button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        #btn-generar {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 22px;
+            color: #06121e;
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.28);
+        }
+
+        #btn-generar:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 32px rgba(56, 189, 248, 0.38);
+        }
+
+        #btn-generar:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            padding: 13px 18px;
+            color: var(--text-primary);
+            background: rgba(30, 41, 59, 0.72);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--border-strong);
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .history {
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .history-title {
+            margin: 0 0 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .history-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 8px;
+        }
+
+        .history-list li {
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            line-height: 1.4;
+        }
+
+        .footer-note {
+            margin: 20px 0 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer-note code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            color: #cbd5e1;
+            background: rgba(148, 163, 184, 0.12);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 520px) {
+            .app-shell {
+                padding: 24px 18px 20px;
+            }
+
+            .actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            button {
+                justify-content: center;
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 
 <body>
-    <h1>Generador con Aventura.js</h1>
-    <button id="btn-generar">Generar frase</button>
-    <p id="resultado"></p>
+    <main class="app-shell">
+        <div class="header">
+            <span class="badge">
+                <span class="badge-dot" aria-hidden="true"></span>
+                Gramática libre de contexto
+            </span>
+            <span class="counter" id="contador">Frases generadas: 0</span>
+        </div>
+
+        <h1>Generador con Aventura.js</h1>
+        <p class="subtitle">
+            Combina reglas aleatorias y subestructuras para generar nuevas escenas con cada clic.
+        </p>
+
+        <section class="stage" aria-live="polite">
+            <p id="resultado"></p>
+        </section>
+
+        <div class="actions">
+            <button id="btn-generar" type="button">Generar frase</button>
+            <button id="btn-copiar" class="btn-secondary" type="button">Copiar texto</button>
+        </div>
+
+        <section class="history" id="historial-wrap" hidden>
+            <h2 class="history-title">Historial reciente</h2>
+            <ul class="history-list" id="historial"></ul>
+        </section>
+
+        <p class="footer-note">
+            Consejo: abre <code>F12 &rarr; Console</code> para inspeccionar también la salida generada por
+            <code>gramatica.js</code>.
+        </p>
+    </main>
+
+    <script>
+        (function () {
+            const resultado = document.getElementById("resultado");
+            const contador = document.getElementById("contador");
+            const historialWrap = document.getElementById("historial-wrap");
+            const historial = document.getElementById("historial");
+            const btnCopiar = document.getElementById("btn-copiar");
+            const recientes = [];
+            let total = 0;
+
+            function registrarFrase(texto) {
+                if (!texto) return;
+                total += 1;
+                if (contador) {
+                    contador.textContent = "Frases generadas: " + total;
+                }
+                if (resultado) {
+                    resultado.classList.remove("is-updating");
+                    void resultado.offsetWidth;
+                    resultado.classList.add("is-updating");
+                }
+                if (historial && historialWrap) {
+                    if (recientes[0] !== texto) {
+                        recientes.unshift(texto);
+                        if (recientes.length > 5) recientes.pop();
+                    }
+                    if (recientes.length > 1) {
+                        historialWrap.hidden = false;
+                        historial.innerHTML = "";
+                        for (const item of recientes.slice(1)) {
+                            const li = document.createElement("li");
+                            li.textContent = item;
+                            historial.appendChild(li);
+                        }
+                    }
+                }
+            }
+
+            if (resultado && typeof MutationObserver !== "undefined") {
+                const observer = new MutationObserver(() => {
+                    registrarFrase(resultado.textContent.trim());
+                });
+                observer.observe(resultado, { childList: true, characterData: true, subtree: true });
+            }
+
+            if (btnCopiar && resultado) {
+                btnCopiar.addEventListener("click", async () => {
+                    const texto = resultado.textContent.trim();
+                    if (!texto) return;
+                    let copiado = false;
+                    try {
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            await navigator.clipboard.writeText(texto);
+                            copiado = true;
+                        }
+                    } catch (_) {
+                        // Fallback below
+                    }
+                    if (!copiado) {
+                        const tmp = document.createElement("textarea");
+                        tmp.value = texto;
+                        tmp.setAttribute("readonly", "");
+                        tmp.style.position = "fixed";
+                        tmp.style.opacity = "0";
+                        document.body.appendChild(tmp);
+                        tmp.select();
+                        copiado = document.execCommand("copy");
+                        document.body.removeChild(tmp);
+                    }
+                    if (copiado) {
+                        const previo = btnCopiar.textContent;
+                        btnCopiar.textContent = "¡Copiado!";
+                        setTimeout(() => {
+                            btnCopiar.textContent = previo;
+                        }, 1300);
+                    }
+                });
+            }
+        })();
+    </script>
 
     <!-- Carga primero Aventura.js y después tu gramática -->
     <script src="aventura.js"></script>
