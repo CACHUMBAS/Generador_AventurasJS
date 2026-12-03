@@ -19,11 +19,18 @@ const gramatica = {
         "ilumina",
         "interrumpe"
     ],
-    lugar: [
-        "la madrugada en el aula",
-        "el cableado de la mesa",
-        "la ventana del taller",
-        "el último bloque de código"
+    lugar: ["<espacio> <detalle>"],
+    espacio: [
+        "la madrugada",
+        "el cableado",
+        "la ventana",
+        "el último rincón"
+    ],
+    detalle: [
+        "en el aula",
+        "de la mesa",
+        "del taller",
+        "entre bloques de código"
     ]
 };
 
