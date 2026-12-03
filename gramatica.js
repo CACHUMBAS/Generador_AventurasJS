@@ -1,36 +1,36 @@
 const gramatica = {
     inicio: ["<sujeto> <adjetivo> <accion> <lugar>."],
     sujeto: [
-        "Un terminal silencioso",
-        "Una lámpara de escritorio",
-        "Un servidor antiguo",
-        "Una taza de café fría"
+        "La luna",
+        "El viento",
+        "Una sombra",
+        "Un suspiro"
     ],
     adjetivo: [
-        "brillante",
-        "gris",
-        "inmóvil",
+        "errante",
+        "silente",
+        "transparente",
         "frágil",
-        "intermitente"
+        "celeste"
     ],
     accion: [
-        "observa",
-        "responde a",
-        "ilumina",
-        "interrumpe"
+        "acaricia",
+        "despierta",
+        "cruza",
+        "recuerda"
     ],
     lugar: ["<espacio> <detalle>"],
     espacio: [
-        "la madrugada",
-        "el cableado",
-        "la ventana",
-        "el último rincón"
+        "el silencio",
+        "la orilla",
+        "el horizonte",
+        "la memoria"
     ],
     detalle: [
-        "en el aula",
-        "de la mesa",
-        "del taller",
-        "entre bloques de código"
+        "de la noche",
+        "bajo la lluvia",
+        "entre las ramas",
+        "del alba"
     ]
 };
 
